@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 from typing import Any
 
+import httpx
 from openai import OpenAI
 
 from app.core.config import get_settings
@@ -16,7 +17,15 @@ class RAGEvaluationService:
         api_key = os.environ.get("GROQ_API_KEY") or os.environ.get("OPENAI_API_KEY") or settings.llm_api_key
         base_url = os.environ.get("GROQ_BASE_URL") or settings.llm_base_url
         if api_key:
-            self.client = OpenAI(api_key=api_key, base_url=base_url)
+            self.client = OpenAI(
+                api_key=api_key,
+                base_url=base_url,
+                http_client=httpx.Client(
+                    timeout=httpx.Timeout(timeout=600.0, connect=5.0),
+                    limits=httpx.Limits(max_connections=1000, max_keepalive_connections=100),
+                    follow_redirects=True,
+                ),
+            )
         else:
             self.client = None
 

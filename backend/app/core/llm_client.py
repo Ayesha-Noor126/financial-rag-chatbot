@@ -34,6 +34,7 @@ import re
 from collections.abc import AsyncIterator
 from typing import NamedTuple
 
+import httpx
 from loguru import logger
 from openai import AsyncOpenAI
 from openai.types.chat import ChatCompletionMessage
@@ -76,9 +77,17 @@ class LLMClient:
                 "Add it to backend/.env before starting the server."
             )
 
+        # Pass an explicit httpx.AsyncClient so openai==1.51.0 skips its
+        # internal AsyncHttpxClientWrapper(..., proxies=...), which fails on
+        # httpx>=0.28.0 where the `proxies` kwarg was removed.
         self.client = AsyncOpenAI(
             api_key=api_key,
             base_url=settings.llm_base_url,
+            http_client=httpx.AsyncClient(
+                timeout=httpx.Timeout(timeout=600.0, connect=5.0),
+                limits=httpx.Limits(max_connections=1000, max_keepalive_connections=100),
+                follow_redirects=True,
+            ),
         )
         self.last_usage: UsageInfo | None = None  # populated after each call, read by tracing code
 

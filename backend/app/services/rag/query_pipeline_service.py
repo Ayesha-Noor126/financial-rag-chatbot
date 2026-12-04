@@ -72,29 +72,33 @@ class QueryPipelineService:
         query = raw_query.strip()
 
         logger.info(f"Rewriting query: {query!r}")
-        span = trace.span(name="query-rewrite", input={"query": query}) if trace else None
+        span = trace.start_span(name="query-rewrite", input={"query": query}) if trace else None
         rewritten = await self.rewriter.rewrite(query, history=history)
         if span:
-            span.end(output={"rewritten_query": rewritten})
+            span.update(output={"rewritten_query": rewritten})
+            span.end()
         logger.info(f"Rewritten: {rewritten!r}")
 
         entities = self.ner_service.extract(rewritten)
         logger.info(f"Entities: {entities.to_dict()}")
         if trace:
-            trace.span(name="ner-extraction", output=entities.to_dict()).end()
+            ner_span = trace.start_span(name="ner-extraction", input={"query": rewritten})
+            ner_span.update(output=entities.to_dict())
+            ner_span.end()
 
         entity_terms = (
             entities.metrics + entities.companies + entities.years + entities.regions
         )
 
         retrieval_span = (
-            trace.span(name="hybrid-retrieval", input={"query": rewritten, "entity_terms": entity_terms})
+            trace.start_span(name="hybrid-retrieval", input={"query": rewritten, "entity_terms": entity_terms})
             if trace else None
         )
         retrieved = await self.hybrid_retriever.retrieve(rewritten, entity_terms=entity_terms)
         chunk_ids = [r.chunk_id for r in retrieved]
         if retrieval_span:
-            retrieval_span.end(output={"num_retrieved": len(retrieved)})
+            retrieval_span.update(output={"num_retrieved": len(retrieved)})
+            retrieval_span.end()
 
         chunk_rows = await asyncio.to_thread(self.metadata_store.get_chunks_by_ids, chunk_ids)
 
@@ -110,7 +114,7 @@ class QueryPipelineService:
             and top_rrf_score >= self.reranker._skip_threshold
         )
 
-        rerank_span = trace.span(
+        rerank_span = trace.start_span(
             name="rerank",
             input={
                 "num_candidates": len(chunk_rows),
@@ -130,13 +134,14 @@ class QueryPipelineService:
             : self.reranker.settings.rerank_top_k
         ]
         if rerank_span:
-            rerank_span.end(output={
+            rerank_span.update(output={
                 "num_final": len(reranked),
                 "cross_encoder_skipped": skipped,
                 # Confidence from the top reranker score (normalized to 0-1 range
                 # via sigmoid so Langfuse shows a meaningful 0-100% value)
                 "top_rerank_score": round(reranked[0][1], 4) if reranked else None,
             })
+            rerank_span.end()
 
         return QueryPipelineResult(
             original_query=raw_query,

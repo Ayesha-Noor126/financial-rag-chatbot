@@ -52,7 +52,7 @@ class ChatService:
             # route created the trace before sid existed (session_id may have
             # been None on a first message) -- backfill it now so this trace
             # groups correctly with the rest of the conversation in Langfuse.
-            trace.update(session_id=sid)
+            trace.update_trace(session_id=sid)
         self.history_store.add_message(sid, MessageRole.USER, message)
 
         cached = self.query_cache.get(message)
@@ -90,7 +90,7 @@ class ChatService:
         """
         sid = self.history_store.ensure_session(session_id)
         if trace:
-            trace.update(session_id=sid)
+            trace.update_trace(session_id=sid)
         self.history_store.add_message(sid, MessageRole.USER, message)
         history = self.history_store.get_recent_turns(sid, n=3)
         pipeline_result = await self.query_pipeline.run(message, history=history, trace=trace)

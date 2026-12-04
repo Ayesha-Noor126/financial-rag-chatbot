@@ -1,13 +1,25 @@
+/* ==========================================================================
+   FINANCIAL RAG CHATBOT — Clean Sky-Blue & White Theme
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   App shell
+   -------------------------------------------------------------------------- */
+
 .app {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
+/* --------------------------------------------------------------------------
+   Header
+   -------------------------------------------------------------------------- */
+
 .header {
   background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 50%, #7dd3fc 100%);
   color: white;
-  padding: 1.5rem 1rem;
+  padding: 1.5rem 1.5rem;
   box-shadow: 0 4px 20px rgba(14, 165, 233, 0.25);
 }
 
@@ -24,21 +36,24 @@
   margin: 0 0 0.35rem;
   font-size: 1.6rem;
   font-weight: 700;
+  color: white;
+  letter-spacing: -0.01em;
 }
 
 .header p {
   margin: 0;
-  opacity: 0.95;
-  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.9rem;
 }
 
 .status-pill {
-  padding: 0.4rem 0.85rem;
+  padding: 0.4rem 0.9rem;
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 600;
   white-space: nowrap;
   background: rgba(255, 255, 255, 0.2);
+  transition: all 0.15s ease;
 }
 
 .status-pill.online {
@@ -51,6 +66,10 @@
   color: #b91c1c;
 }
 
+/* --------------------------------------------------------------------------
+   Main content area
+   -------------------------------------------------------------------------- */
+
 .main {
   flex: 1;
   max-width: 900px;
@@ -58,6 +77,10 @@
   margin: 0 auto;
   padding: 1.5rem 1rem 2rem;
 }
+
+/* --------------------------------------------------------------------------
+   Tab navigation
+   -------------------------------------------------------------------------- */
 
 .tabs {
   display: flex;
@@ -69,41 +92,55 @@
   border: 1px solid #bae6fd;
   background: white;
   color: #0369a1;
-  padding: 0.55rem 1.1rem;
+  padding: 0.5rem 1.2rem;
   border-radius: 999px;
   cursor: pointer;
   font-weight: 600;
+  font-size: 0.88rem;
   transition: all 0.15s ease;
 }
 
 .tab:hover {
   background: #e0f2fe;
+  border-color: #7dd3fc;
 }
 
 .tab.active {
   background: #0ea5e9;
   color: white;
   border-color: #0ea5e9;
+  box-shadow: 0 2px 8px rgba(14, 165, 233, 0.3);
 }
+
+/* --------------------------------------------------------------------------
+   Panel
+   -------------------------------------------------------------------------- */
 
 .panel {
   background: white;
   border: 1px solid #e0f2fe;
   border-radius: 16px;
-  padding: 1.25rem;
-  box-shadow: 0 8px 30px rgba(14, 165, 233, 0.08);
+  padding: 1.5rem 1.5rem;
+  box-shadow: 0 4px 24px rgba(14, 165, 233, 0.08);
 }
 
 .panel h2 {
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.4rem;
+  font-size: 1.15rem;
+  font-weight: 700;
   color: #0c4a6e;
 }
 
 .hint {
-  margin: 0 0 1rem;
+  margin: 0 0 1.1rem;
   color: #64748b;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
 }
+
+/* --------------------------------------------------------------------------
+   Upload form
+   -------------------------------------------------------------------------- */
 
 .upload-form {
   display: flex;
@@ -120,23 +157,37 @@
   border-radius: 12px;
   background: #f0f9ff;
   cursor: pointer;
-  padding: 1rem;
+  padding: 1.25rem;
   text-align: center;
   color: #0369a1;
   font-weight: 500;
+  font-size: 0.95rem;
+  transition: all 0.15s ease;
+}
+
+.file-drop:hover {
+  background: #e0f2fe;
+  border-color: #38bdf8;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.12);
 }
 
 .file-drop input {
   display: none;
 }
 
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+
 .btn {
   border: none;
   border-radius: 10px;
-  padding: 0.7rem 1.2rem;
+  padding: 0.7rem 1.3rem;
   font-weight: 600;
+  font-size: 0.9rem;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: all 0.15s ease;
 }
 
 .btn.primary {
@@ -146,23 +197,37 @@
 
 .btn.primary:hover:not(:disabled) {
   background: #0284c7;
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+  transform: translateY(-1px);
 }
 
 .btn.primary:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
+  transform: none;
 }
 
 .btn.ghost {
   background: #e0f2fe;
   color: #0369a1;
+  border: 1px solid #bae6fd;
 }
+
+.btn.ghost:hover {
+  background: #bae6fd;
+  border-color: #7dd3fc;
+}
+
+/* --------------------------------------------------------------------------
+   Notices
+   -------------------------------------------------------------------------- */
 
 .notice {
   margin-top: 1rem;
   padding: 0.9rem 1rem;
   border-radius: 10px;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
 
 .notice.loading {
@@ -191,6 +256,14 @@
   padding-left: 1.2rem;
 }
 
+.notice ul li {
+  margin-bottom: 0.2rem;
+}
+
+/* --------------------------------------------------------------------------
+   Spinner
+   -------------------------------------------------------------------------- */
+
 .spinner {
   width: 22px;
   height: 22px;
@@ -203,10 +276,12 @@
 }
 
 @keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+  to { transform: rotate(360deg); }
 }
+
+/* --------------------------------------------------------------------------
+   Chat panel
+   -------------------------------------------------------------------------- */
 
 .chat-panel {
   display: flex;
@@ -218,8 +293,14 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1rem;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid #e0f2fe;
 }
+
+/* --------------------------------------------------------------------------
+   Messages list
+   -------------------------------------------------------------------------- */
 
 .messages {
   flex: 1;
@@ -227,19 +308,40 @@
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  padding: 0.5rem 0;
+  padding: 0.5rem 0.25rem 0.5rem 0;
   min-height: 340px;
   max-height: 55vh;
+  scrollbar-width: thin;
+  scrollbar-color: #bae6fd transparent;
+}
+
+.messages::-webkit-scrollbar {
+  width: 4px;
+}
+
+.messages::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.messages::-webkit-scrollbar-thumb {
+  background: #bae6fd;
+  border-radius: 2px;
 }
 
 .empty-state {
   color: #64748b;
   text-align: center;
-  padding: 2rem 1rem;
-  background: #f8fafc;
+  padding: 2.5rem 1.5rem;
+  background: #f0f9ff;
   border-radius: 12px;
-  border: 1px dashed #cbd5e1;
+  border: 1px dashed #bae6fd;
+  font-size: 0.93rem;
+  line-height: 1.6;
 }
+
+/* --------------------------------------------------------------------------
+   Message rows and bubbles
+   -------------------------------------------------------------------------- */
 
 .message {
   display: flex;
@@ -254,34 +356,37 @@
 }
 
 .bubble {
-  max-width: 85%;
-  padding: 0.85rem 1rem;
-  border-radius: 14px;
-  line-height: 1.5;
+  max-width: 84%;
+  padding: 0.9rem 1.1rem;
+  border-radius: 16px;
+  line-height: 1.6;
 }
 
 .message.user .bubble {
   background: #0ea5e9;
   color: white;
-  border-bottom-right-radius: 4px;
+  border-radius: 16px 16px 4px 16px;
+  box-shadow: 0 2px 10px rgba(14, 165, 233, 0.25);
 }
 
 .message.assistant .bubble {
-  background: #f0f9ff;
+  background: white;
   color: #0f172a;
   border: 1px solid #e0f2fe;
-  border-bottom-left-radius: 4px;
+  border-radius: 4px 16px 16px 16px;
+  box-shadow: 0 2px 10px rgba(14, 165, 233, 0.07);
+  animation: bubble-in 0.18s ease-out both;
 }
 
 .bubble p {
   margin: 0;
   white-space: pre-wrap;
+  font-size: 0.94rem;
 }
 
-.bubble.typing {
-  color: #64748b;
-  font-style: italic;
-}
+/* --------------------------------------------------------------------------
+   Citations
+   -------------------------------------------------------------------------- */
 
 .citations {
   margin-top: 0.65rem;
@@ -289,25 +394,54 @@
   flex-wrap: wrap;
   gap: 0.4rem;
   align-items: center;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
+}
+
+.citations > span:first-child {
+  color: #64748b;
+  font-weight: 600;
 }
 
 .citation-tag {
-  background: white;
+  background: #f0f9ff;
   border: 1px solid #bae6fd;
   color: #0369a1;
-  padding: 0.15rem 0.5rem;
+  padding: 0.18rem 0.6rem;
   border-radius: 999px;
+  font-size: 0.78rem;
+  transition: all 0.15s ease;
 }
+
+.citation-tag:hover {
+  background: #e0f2fe;
+  border-color: #38bdf8;
+}
+
+/* --------------------------------------------------------------------------
+   Eval metrics strip
+   -------------------------------------------------------------------------- */
 
 .meta {
   margin-top: 0.5rem;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: #64748b;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.35rem;
 }
+
+.meta span {
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  color: #0369a1;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Chat form (input + mic + send)
+   -------------------------------------------------------------------------- */
 
 .chat-form {
   display: flex;
@@ -319,11 +453,18 @@
 
 .chat-form input {
   flex: 1;
-  border: 1px solid #bae6fd;
+  border: 1.5px solid #bae6fd;
   border-radius: 10px;
   padding: 0.75rem 1rem;
-  font-size: 1rem;
+  font-size: 0.95rem;
   outline: none;
+  background: white;
+  color: #0f172a;
+  transition: all 0.15s ease;
+}
+
+.chat-form input::placeholder {
+  color: #94a3b8;
 }
 
 .chat-form input:focus {
@@ -331,19 +472,9 @@
   box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
 }
 
-@media (max-width: 640px) {
-  .header-inner {
-    flex-direction: column;
-  }
-
-  .chat-form {
-    flex-direction: column;
-  }
-}
-
-/* =========================================================================
-   Voice — shared icon button base
-   ========================================================================= */
+/* --------------------------------------------------------------------------
+   Shared icon-button base
+   -------------------------------------------------------------------------- */
 
 .btn-icon {
   display: inline-flex;
@@ -364,7 +495,6 @@
   opacity: 0.5;
 }
 
-/* Small inline spinner used inside icon buttons */
 .btn-spinner {
   display: block;
   width: 14px;
@@ -376,26 +506,28 @@
   opacity: 0.7;
 }
 
-/* =========================================================================
-   Mic button (sits inside .chat-form)
-   ========================================================================= */
+/* --------------------------------------------------------------------------
+   Mic button
+   -------------------------------------------------------------------------- */
 
 .mic-btn {
   width: 42px;
   height: 42px;
   background: #e0f2fe;
   color: #0369a1;
-  border-radius: 10px;   /* matches the Send button */
+  border: 1px solid #bae6fd !important;
+  border-radius: 10px;
 }
 
 .mic-btn:hover:not(:disabled) {
   background: #bae6fd;
+  transform: translateY(-1px);
 }
 
-/* Actively recording — pulse ring + red tint */
 .mic-btn--recording {
   background: #fef2f2;
   color: #dc2626;
+  border-color: #fecaca !important;
   box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5);
   animation: mic-pulse 1.4s ease-out infinite;
 }
@@ -406,15 +538,15 @@
   100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
 }
 
-/* Waiting for transcript */
 .mic-btn--transcribing {
   background: #fff7ed;
   color: #ea580c;
+  border-color: #fed7aa !important;
 }
 
-/* =========================================================================
-   Speaker button (sits inside .bubble-actions)
-   ========================================================================= */
+/* --------------------------------------------------------------------------
+   Bubble actions + speaker button
+   -------------------------------------------------------------------------- */
 
 .bubble-actions {
   display: flex;
@@ -428,21 +560,20 @@
   height: 28px;
   background: white;
   color: #64748b;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #e2e8f0 !important;
   border-radius: 6px;
 }
 
 .speaker-btn:hover:not(:disabled) {
   background: #f0f9ff;
   color: #0369a1;
-  border-color: #bae6fd;
+  border-color: #bae6fd !important;
 }
 
-/* Currently playing — blue tint, subtle wave animation */
 .speaker-btn--playing {
   background: #eff6ff;
   color: #2563eb;
-  border-color: #bfdbfe;
+  border-color: #bfdbfe !important;
   animation: speaker-wave 1.6s ease-in-out infinite;
 }
 
@@ -451,16 +582,15 @@
   50%       { box-shadow: 0 0 0 5px rgba(37, 99, 235, 0); }
 }
 
-/* Loading TTS response */
 .speaker-btn--loading {
   background: #f8fafc;
   color: #94a3b8;
-  border-color: #e2e8f0;
+  border-color: #e2e8f0 !important;
 }
 
-/* =========================================================================
+/* --------------------------------------------------------------------------
    Recording status banner
-   ========================================================================= */
+   -------------------------------------------------------------------------- */
 
 .notice--recording {
   display: flex;
@@ -490,9 +620,9 @@
   50%       { opacity: 0; }
 }
 
-/* =========================================================================
+/* --------------------------------------------------------------------------
    Dismissible error notice
-   ========================================================================= */
+   -------------------------------------------------------------------------- */
 
 .notice--dismissible {
   display: flex;
@@ -511,15 +641,16 @@
   padding: 0 0.25rem;
   flex-shrink: 0;
   opacity: 0.7;
+  transition: opacity 0.15s ease;
 }
 
 .notice-dismiss:hover {
   opacity: 1;
 }
 
-/* =========================================================================
-   Chat input — listening / transcribing state
-   ========================================================================= */
+/* --------------------------------------------------------------------------
+   Chat input state: listening / transcribing
+   -------------------------------------------------------------------------- */
 
 .chat-form input[placeholder="Listening…"],
 .chat-form input[placeholder="Transcribing…"] {
@@ -527,9 +658,9 @@
   background: #fff5f5;
 }
 
-/* =========================================================================
-   Streaming cursor — blinking caret shown while tokens arrive
-   ========================================================================= */
+/* --------------------------------------------------------------------------
+   Streaming cursor
+   -------------------------------------------------------------------------- */
 
 .stream-cursor {
   display: inline-block;
@@ -547,12 +678,61 @@
   50%       { opacity: 0; }
 }
 
-/* Subtle fade-in for each new assistant bubble */
-.message.assistant .bubble {
-  animation: bubble-in 0.18s ease-out both;
-}
+/* --------------------------------------------------------------------------
+   Bubble entry animation
+   -------------------------------------------------------------------------- */
 
 @keyframes bubble-in {
   from { opacity: 0; transform: translateY(4px); }
   to   { opacity: 1; transform: translateY(0); }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive — mobile
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .header {
+    padding: 1.25rem 1rem;
+  }
+
+  .header-inner {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .main {
+    padding: 1rem 0.75rem 2rem;
+  }
+
+  .panel {
+    padding: 1.25rem 1rem;
+    border-radius: 12px;
+  }
+
+  .chat-form {
+    flex-direction: column;
+  }
+
+  .chat-form input {
+    width: 100%;
+  }
+
+  .bubble {
+    max-width: 92%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive — tablet
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 768px) {
+  .messages {
+    max-height: 50vh;
+  }
+
+  .bubble {
+    max-width: 88%;
+  }
 }

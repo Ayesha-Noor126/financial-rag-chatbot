@@ -29,6 +29,17 @@ class Settings(BaseSettings):
     environment: str = "development"
     debug: bool = True
 
+    # --- Evaluation ---
+    # Set ENABLE_LIVE_EVAL=true in .env to run LLM-based RAG scoring on every
+    # answer. When false (default) all metrics are returned as 0.0 to avoid
+    # extra LLM calls on every query.
+    enable_live_eval: bool = False
+    # Dedicated judge model for eval scoring. Using a separate, lighter model
+    # keeps eval calls off the main answer-generation model's quota.
+    # Defaults to qwen/qwen3.8-27b which is fast, cheap, and follows JSON
+    # instructions reliably on the Groq endpoint.
+    eval_judge_model: str = "qwen/qwen3.8-27b"
+
 
 
     # --- Langfuse observability ---

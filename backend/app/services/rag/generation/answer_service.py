@@ -85,18 +85,21 @@ class AnswerService:
     async def generate(self, pipeline_result: QueryPipelineResult, trace=None) -> ChatResponse:
         compressed = self.compressor.compress(pipeline_result.reranked_chunks)
         if trace:
-            trace.span(
+            compression_span = trace.start_span(
                 name="context-compression",
                 input={"num_reranked_chunks": len(pipeline_result.reranked_chunks)},
-                output={"num_compressed_chunks": len(compressed)},
-            ).end()
+            )
+            compression_span.update(output={"num_compressed_chunks": len(compressed)})
+            compression_span.end()
 
         if not compressed:
             return await self._no_answer_response(pipeline_result, confidence=0.0, trace=trace)
 
         confidence = self.confidence_scorer.score(pipeline_result.entities, compressed)
         if trace:
-            trace.span(name="confidence-scoring", output={"confidence": confidence}).end()
+            conf_span = trace.start_span(name="confidence-scoring")
+            conf_span.update(output={"confidence": confidence})
+            conf_span.end()
 
         answer_text = await self._generate_grounded_answer(
             pipeline_result.rewritten_query, compressed, trace=trace
@@ -122,8 +125,8 @@ class AnswerService:
             expected_answer=None,
         )
         if trace:
-            trace.score(name="faithfulness", value=eval_metrics["faithfulness"])
-            trace.score(name="answer_relevancy", value=eval_metrics["answer_relevancy"])
+            trace.score_trace(name="faithfulness", value=eval_metrics["faithfulness"])
+            trace.score_trace(name="answer_relevancy", value=eval_metrics["answer_relevancy"])
 
         response = ChatResponse(
             answer=answer_text,
@@ -138,14 +141,11 @@ class AnswerService:
             recall=eval_metrics["recall"],
         )
         if trace:
-            trace.update(
-                output=answer_text,
-                metadata={
-                    "confidence": confidence,
-                    "used_web_fallback": bool(web_sources),
-                    "num_citations": len(citations),
-                },
-            )
+            trace.update(output=answer_text, metadata={
+                "confidence": confidence,
+                "used_web_fallback": bool(web_sources),
+                "num_citations": len(citations),
+            })
         return response
 
     # ── Public: streaming ────────────────────────────────────────────────
@@ -195,7 +195,8 @@ class AnswerService:
 
         generation = None
         if trace:
-            generation = trace.generation(
+            generation = trace.start_observation(
+                as_type="generation",
                 name="grounded-answer-stream",
                 model=getattr(self.llm_client, "model_name", ""),
                 input=user_prompt,
@@ -224,10 +225,11 @@ class AnswerService:
             full_text = NO_ANSWER_PHRASE
         finally:
             if generation:
-                generation.end(
+                generation.update(
                     output=full_text,
                     metadata={"latency_seconds": round(time.perf_counter() - start, 3)},
                 )
+                generation.end()
 
         is_no_answer = NO_ANSWER_PHRASE in full_text
         needs_web = self._needs_web_fallback(pipeline_result, confidence, is_no_answer)
@@ -263,6 +265,10 @@ class AnswerService:
             expected_answer=None,
         )
 
+        if trace:
+            trace.score_trace(name="faithfulness", value=eval_metrics["faithfulness"])
+            trace.score_trace(name="answer_relevancy", value=eval_metrics["answer_relevancy"])
+
         final = ChatResponse(
             answer=full_text,
             confidence_score=confidence,
@@ -276,13 +282,11 @@ class AnswerService:
             recall=eval_metrics["recall"],
         )
         if trace:
-            trace.update(
-                output=full_text,
-                metadata={
-                    "confidence": confidence,
-                    "used_web_fallback": bool(web_sources),
-                },
-            )
+            trace.update(output=full_text, metadata={
+                "confidence": confidence,
+                "used_web_fallback": bool(web_sources),
+            })
+            trace.end()
         yield METADATA_SENTINEL + final.model_dump_json()
 
     # ── Private helpers ──────────────────────────────────────────────────
@@ -305,7 +309,8 @@ class AnswerService:
 
         generation = None
         if trace:
-            generation = trace.generation(
+            generation = trace.start_observation(
+                as_type="generation",
                 name="grounded-answer",
                 model=getattr(self.llm_client, "model_name", ""),
                 input=user_prompt,
@@ -319,12 +324,14 @@ class AnswerService:
                 )
             ).strip()
             if generation:
-                generation.end(output=result)
+                generation.update(output=result)
+                generation.end()
             return result
         except Exception:
             logger.exception("Answer generation LLM call failed")
             if generation:
-                generation.end(output=NO_ANSWER_PHRASE, level="ERROR")
+                generation.update(output=NO_ANSWER_PHRASE, level="ERROR")
+                generation.end()
             return NO_ANSWER_PHRASE
 
     def _extract_citations(
@@ -351,10 +358,11 @@ class AnswerService:
         if not any(k in lowered for k in ["annual report", "financial", "profit", "revenue", "results", "statement"]):
             search_query = f"{query} financial results annual report"
 
-        span = trace.span(name="tavily-web-search", input={"query": search_query}) if trace else None
+        span = trace.start_span(name="tavily-web-search", input={"query": search_query}) if trace else None
         results = await self.tavily_client.search(search_query)
         if span:
-            span.end(output={"num_results": len(results)})
+            span.update(output={"num_results": len(results)})
+            span.end()
         return results
 
     async def _generate_web_answer(self, query: str, web_sources: list, trace=None) -> str:
@@ -373,7 +381,8 @@ class AnswerService:
 
         generation = None
         if trace:
-            generation = trace.generation(
+            generation = trace.start_observation(
+                as_type="generation",
                 name="web-fallback-answer",
                 model=getattr(self.llm_client, "model_name", ""),
                 input=sources_block,
@@ -389,7 +398,8 @@ class AnswerService:
                 )
             ).strip()
             if generation:
-                generation.end(output=result)
+                generation.update(output=result)
+                generation.end()
             return result
         except Exception:
             logger.exception("Web answer generation failed")
@@ -399,7 +409,8 @@ class AnswerService:
                 + "\n".join(f"- {s.title}: {s.url}" for s in web_sources[:3])
             )
             if generation:
-                generation.end(output=fallback, level="ERROR")
+                generation.update(output=fallback, level="ERROR")
+                generation.end()
             return fallback
 
     async def _stream_web_answer(
@@ -421,7 +432,8 @@ class AnswerService:
 
         generation = None
         if trace:
-            generation = trace.generation(
+            generation = trace.start_observation(
+                as_type="generation",
                 name="web-fallback-answer-stream",
                 model=getattr(self.llm_client, "model_name", ""),
                 input=sources_block,
@@ -438,7 +450,8 @@ class AnswerService:
                 full_text += token
                 yield token
             if generation:
-                generation.end(output=full_text)
+                generation.update(output=full_text)
+                generation.end()
         except Exception:
             logger.exception("Streaming web answer generation failed")
             fallback = (
@@ -447,7 +460,8 @@ class AnswerService:
                 + "\n".join(f"- {s.title}: {s.url}" for s in web_sources[:3])
             )
             if generation:
-                generation.end(output=fallback, level="ERROR")
+                generation.update(output=fallback, level="ERROR")
+                generation.end()
             yield fallback
 
     async def _no_answer_response(

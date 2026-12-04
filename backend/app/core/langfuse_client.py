@@ -16,6 +16,7 @@ own import of the Langfuse class.
 """
 
 from langfuse import Langfuse
+from langfuse.types import TraceContext  # noqa: F401 — re-exported for callers
 from loguru import logger
 
 from app.core import prompt_manager
